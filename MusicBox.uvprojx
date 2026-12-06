@@ -410,6 +410,11 @@
               <FilePath>.\Timer_0A_Interrupt.c</FilePath>
             </File>
             <File>
+              <FileName>Timer_1A_Interrupt.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Timer_1A_Interrupt.c</FilePath>
+            </File>
+            <File>
               <FileName>Music.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Music.c</FilePath>
@@ -420,29 +425,19 @@
               <FilePath>.\PWM.c</FilePath>
             </File>
             <File>
+              <FileName>Song_Menu_LCD.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Song_Menu_LCD.c</FilePath>
+            </File>
+            <File>
               <FileName>JingleBells_Song.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\JingleBells_Song.c</FilePath>
             </File>
             <File>
-              <FileName>Song_Menu.c</FileName>
+              <FileName>FelizNavidad_song.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\Song_Menu.c</FilePath>
-            </File>
-            <File>
-              <FileName>PMOD_ENC.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\PMOD_ENC.c</FilePath>
-            </File>
-            <File>
-              <FileName>EduBase_LCD.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\EduBase_LCD.c</FilePath>
-            </File>
-            <File>
-              <FileName>LED.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\LED.c</FilePath>
+              <FilePath>.\FelizNavidad_song.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -465,6 +460,11 @@
               <FilePath>.\Timer_0A_Interrupt.h</FilePath>
             </File>
             <File>
+              <FileName>Timer_1A_Interrupt.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Timer_1A_Interrupt.h</FilePath>
+            </File>
+            <File>
               <FileName>Music.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Music.h</FilePath>
@@ -480,29 +480,9 @@
               <FilePath>.\JingleBells_song.h</FilePath>
             </File>
             <File>
-              <FileName>Song_Menu.h</FileName>
+              <FileName>FelizNavidad_song.h</FileName>
               <FileType>5</FileType>
-              <FilePath>.\Song_Menu.h</FilePath>
-            </File>
-            <File>
-              <FileName>PMOD_ENC.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\PMOD_ENC.h</FilePath>
-            </File>
-            <File>
-              <FileName>EduBase_LCD.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\EduBase_LCD.h</FilePath>
-            </File>
-            <File>
-              <FileName>Note.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\Note.h</FilePath>
-            </File>
-            <File>
-              <FileName>LED.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\LED.h</FilePath>
+              <FilePath>.\FelizNavidad_song.h</FilePath>
             </File>
           </Files>
         </Group>
