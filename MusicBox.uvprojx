@@ -420,14 +420,19 @@
               <FilePath>.\Music.c</FilePath>
             </File>
             <File>
-              <FileName>Songs.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Songs.c</FilePath>
-            </File>
-            <File>
               <FileName>PWM.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\PWM.c</FilePath>
+            </File>
+            <File>
+              <FileName>Song_Menu_LCD.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Song_Menu_LCD.c</FilePath>
+            </File>
+            <File>
+              <FileName>JingleBells_Song.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\JingleBells_Song.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -460,14 +465,14 @@
               <FilePath>.\Music.h</FilePath>
             </File>
             <File>
-              <FileName>Songs.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\Songs.h</FilePath>
-            </File>
-            <File>
               <FileName>PWM.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\PWM.h</FilePath>
+            </File>
+            <File>
+              <FileName>JingleBells_song.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\JingleBells_song.h</FilePath>
             </File>
           </Files>
         </Group>
