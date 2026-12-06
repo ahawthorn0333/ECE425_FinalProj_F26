@@ -27,6 +27,13 @@ const SongNote FelizNavidad[] =
 		{G4, 0.5f},
 
 		{REST, 2},
+		
+		// Feliz Navidad
+		{A4, 1},
+		{D5, 1},
+		{C5, 0.5f},
+		{A4, 0.5f},
+		{G4, 0.5f},
 
     // Prospero ano y felicidad
     {F4, 2},
