@@ -6,7 +6,7 @@
  * @author Sandra Elhachem
  */
 
-#include "FelizNavidad_song.h"
+#include "Note.h"
 
 const SongNote FelizNavidad[] =
 {
