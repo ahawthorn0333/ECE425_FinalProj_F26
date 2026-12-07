@@ -40,8 +40,8 @@
 #define B5   988
 
 typedef struct {
-    int frequency;
-    float duration;
+    int Pitch;
+    float Duration;
 } SongNote;
 
 #endif
