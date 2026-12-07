@@ -45,7 +45,7 @@ void Speaker_Init(void)
 }
 
 
-void Play_Note(Note note, uint16_t BPM)
+void Play_Note(SongNote note, uint16_t BPM)
 {
   // The pitch that the buzzer plays at is determined by the PWM frequency. The PWM frequency determines the LOAD CMPA values
   // The Duty Cycle is constantly 50% for now, so CMPA will always be just half of N
