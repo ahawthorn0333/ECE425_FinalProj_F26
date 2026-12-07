@@ -10,7 +10,7 @@
  * @author Abigale Hawthorn
  */
 
-#include "JingleBells_song.h"
+#include "Note.h"
 
 const SongNote jingleBells[] = {
     {E4, 1}, {E4, 1}, {E4, 2},

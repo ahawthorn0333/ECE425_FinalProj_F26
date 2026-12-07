@@ -425,11 +425,6 @@
               <FilePath>.\PWM.c</FilePath>
             </File>
             <File>
-              <FileName>Song_Menu_LCD.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Song_Menu_LCD.c</FilePath>
-            </File>
-            <File>
               <FileName>JingleBells_Song.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\JingleBells_Song.c</FilePath>
@@ -438,6 +433,36 @@
               <FileName>FelizNavidad_song.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\FelizNavidad_song.c</FilePath>
+            </File>
+            <File>
+              <FileName>ctih.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\ctih.c</FilePath>
+            </File>
+            <File>
+              <FileName>EduBase_LCD.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\EduBase_LCD.c</FilePath>
+            </File>
+            <File>
+              <FileName>LED.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\LED.c</FilePath>
+            </File>
+            <File>
+              <FileName>PMOD_ENC.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\PMOD_ENC.c</FilePath>
+            </File>
+            <File>
+              <FileName>Song_Menu.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Song_Menu.c</FilePath>
+            </File>
+            <File>
+              <FileName>Speaker_Player.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Speaker_Player.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -483,6 +508,36 @@
               <FileName>FelizNavidad_song.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\FelizNavidad_song.h</FilePath>
+            </File>
+            <File>
+              <FileName>ctih.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\ctih.h</FilePath>
+            </File>
+            <File>
+              <FileName>Speaker_Player.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Speaker_Player.h</FilePath>
+            </File>
+            <File>
+              <FileName>Song_Menu.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Song_Menu.h</FilePath>
+            </File>
+            <File>
+              <FileName>PMOD_ENC.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\PMOD_ENC.h</FilePath>
+            </File>
+            <File>
+              <FileName>Note.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Note.h</FilePath>
+            </File>
+            <File>
+              <FileName>LED.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\LED.h</FilePath>
             </File>
           </Files>
         </Group>
