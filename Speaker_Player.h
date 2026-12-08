@@ -17,7 +17,8 @@
  * @author Raxe Magana
  */
  
- #include 
+ #include "Note.h"
+ #include "TM4C123GH6PM.h"
  
 
 /**
@@ -65,13 +66,8 @@ void Speaker_Init(void);
  *
  * @return None
  */
-<<<<<<< Updated upstream
- void Play_Note(Note note);
 
-=======
- void Play_Note(Note note, uint16_t BPM);
- 
+void Play_Note(Note note, uint16_t BPM); 
  
 void Play_Song(Note song[], uint16_t song_length, uint16_t BPM);
->>>>>>> Stashed changes
 

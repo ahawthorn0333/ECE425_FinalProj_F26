@@ -1,13 +1,10 @@
 #include "Speaker_Player.h"
 #include "TM4C123GH6PM.h"
-<<<<<<< Updated upstream
-=======
 #include "Note.h"
 
 #define PWMSOURCEFREQ 8000000
 
 static uint8_t note_playing = 1;
->>>>>>> Stashed changes
 
 void Speaker_Init(void)
 {
@@ -22,14 +19,11 @@ void Speaker_Init(void)
 	// Select the alternate function of PC4 by setting Bits 16 to 19 to 0x4
 	GPIOC->PCTL |= 0x00040000;
 	
-<<<<<<< Updated upstream
-=======
 	// Set the PWM clock to use the system clock (50 MHz) divided by 4 by clearing Bits 17 to 19 and then setting Bit 17 (PWMDIV = 0x1)
 	// and setting Bit 20 (USEPWMDIV = 0x1)
   SYSCTL->RCC &= ~0x000E0000;
   SYSCTL->RCC |= 0x00120000;	
 
->>>>>>> Stashed changes
 	// Enable the clock to the PWM module 0 by setting Bit 0 of the RCGCPWM register
 	SYSCTL->RCGCPWM |= 0x1;
 	
@@ -41,8 +35,7 @@ void Speaker_Init(void)
 	
 }
 
-<<<<<<< Updated upstream
-=======
+
 void Play_Note(Note note, uint16_t BPM)
 {
   // The pitch that the buzzer plays at is determined by the PWM frequency. The PWM frequency determines the LOAD CMPA values
@@ -147,4 +140,3 @@ void TIMER1A_Handler(void)
 		TIMER1->ICR |= 0x01;
 	}
 }
->>>>>>> Stashed changes
