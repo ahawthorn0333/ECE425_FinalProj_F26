@@ -64,7 +64,7 @@ void Play_Note(SongNote note, uint16_t BPM)
   
 }
 
-void Play_Song(Note song[], uint16_t song_length, uint16_t BPM)
+void Play_Song(SongNote song[], uint16_t song_length, uint16_t BPM)
 {
 	PWM0->SYNC |= 0x8;
 	PWM0->ENABLE |= 0x40;
