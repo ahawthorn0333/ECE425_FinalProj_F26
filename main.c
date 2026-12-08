@@ -19,14 +19,14 @@
 #include "GPIO.h"
 #include "Timer_0A_Interrupt.h"
 #include "Timer_1A_Interrupt.h"
+#include "Speaker_Player.h"
 #include "SysTick_Delay.h"
-#include "Seven_Segment_Display.h"
 
 // Declare the function prototype for the user-defined function for Timer 0A
 void Timer_0A_Periodic_Task(void);
 
 // Declare the function prototype for the user-defined function for Timer 1A
-void Timer_1A_Periodic_Task(void);
+void Timer_1A_One_Shot_Task(void);
 
 // Initialize a static global variable for Timer 0A to keep track of elapsed time in ms
 static uint32_t Timer_0A_ms_elapsed = 0;
@@ -43,7 +43,9 @@ static uint8_t count = 0;
 
 int main(void)
 {
-
+	// Initialize the PWM for the speaker (Port C)
+	Speaker_Init();
+	
 	// Initialize the LEDs on the EduBase board (Port B)
 	EduBase_LEDs_Init();
 	
@@ -57,13 +59,10 @@ int main(void)
 	Timer_0A_Interrupt_Init(&Timer_0A_Periodic_Task);
 	
 	// Initialize Timer 1A to generate periodic interrupts every 1 ms
-	Timer_1A_Interrupt_Init(&Timer_1A_Periodic_Task);
+	Timer_1A_Interrupt_Init(&Clear_Note_Playing);
 	
 	// Initialize the SysTick timer used to provide blocking delay functions
 	SysTick_Delay_Init();
-	
-	// Initialize the Seven-Segment Display module on the EduBase board
-	Seven_Segment_Display_Init();
 	
 	while(1)
 	{
@@ -110,7 +109,7 @@ void Timer_0A_Periodic_Task(void)
  *
  * @return None
  */
-void Timer_1A_Periodic_Task(void)
+void Timer_1A_One_Shot_Task(void)
 {
 	Timer_1A_ms_elapsed++;
 	
