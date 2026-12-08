@@ -67,7 +67,7 @@ void Speaker_Init(void);
  * @return None
  */
 
-void Play_Note(Note note, uint16_t BPM); 
+void Play_Note(SongNote note, uint16_t BPM); 
  
-void Play_Song(Note song[], uint16_t song_length, uint16_t BPM);
+void Play_Song(SongNote song[], uint16_t song_length, uint16_t BPM);
 

@@ -18,15 +18,15 @@
 #include "TM4C123GH6PM.h"
 #include "GPIO.h"
 #include "Timer_0A_Interrupt.h"
-#include "Timer_1A_Interrupt.h"
 #include "Speaker_Player.h"
 #include "SysTick_Delay.h"
+#include "Note.h"
 
 // Declare the function prototype for the user-defined function for Timer 0A
-void Timer_0A_Periodic_Task(void);
+//void Timer_0A_Periodic_Task(void);
 
 // Declare the function prototype for the user-defined function for Timer 1A
-void Timer_1A_One_Shot_Task(void);
+//void Timer_1A_One_Shot_Task(void);
 
 // Initialize a static global variable for Timer 0A to keep track of elapsed time in ms
 static uint32_t Timer_0A_ms_elapsed = 0;
@@ -56,19 +56,22 @@ int main(void)
 	EduBase_Button_Init();
 	
 	// Initialize Timer 0A to generate periodic interrupts every 1 ms
-	Timer_0A_Interrupt_Init(&Timer_0A_Periodic_Task);
+	//Timer_0A_Interrupt_Init(&Timer_0A_Periodic_Task);
 	
 	// Initialize Timer 1A to generate periodic interrupts every 1 ms
-	Timer_1A_Interrupt_Init(&Clear_Note_Playing);
+	Timer_1A_Interrupt_Init();
 	
 	// Initialize the SysTick timer used to provide blocking delay functions
 	SysTick_Delay_Init();
 	
+	uint16_t song_length = 7;;
+	
 	while(1)
 	{
-		uint8_t button_status = Get_EduBase_Button_Status();
-		toggle_rate_ms = Change_Counter_Speed(button_status);
-		Seven_Segment_Display(count);
+		SongNote testSong[song_length] = {{C4, 1}, {D4, 1}, {E4, 1}, {F4, 1}, {A5, 1}, {B5, 1},{C5, 1}};
+		Play_Song(testSong, song_length, 60);
+		SysTick_Delay1ms(1000);
+		
 	}
 }
 
@@ -80,6 +83,7 @@ int main(void)
  *
  * @return None
  */
+
 void Timer_0A_Periodic_Task(void)
 {
 	Timer_0A_ms_elapsed++;
@@ -109,6 +113,7 @@ void Timer_0A_Periodic_Task(void)
  *
  * @return None
  */
+/*
 void Timer_1A_One_Shot_Task(void)
 {
 	Timer_1A_ms_elapsed++;
@@ -120,3 +125,4 @@ void Timer_1A_One_Shot_Task(void)
 	
 	}
 }
+*/
