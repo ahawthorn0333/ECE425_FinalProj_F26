@@ -18,6 +18,7 @@
  */
  
  #include "Note.h"
+ #include "Music.h"
  #include "TM4C123GH6PM.h"
  
 
@@ -69,7 +70,7 @@ void Speaker_Init(void);
 
 void Play_Note(SongNote note, uint16_t BPM); 
  
-void Play_Song(SongNote song[], uint16_t song_length, uint16_t BPM);
+void Play_Song(SongInfo* song);
 
 void Play_Note_Test(SongNote note); 
 
