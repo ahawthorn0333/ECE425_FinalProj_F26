@@ -12,9 +12,17 @@ void LED_Init(void)
 }
 
 /* Call once whenever the song sequencer reaches a beat. */
-void LED_Ctl(void)
+void LED_Ctl(uint8_t led_mask)
 {
-    EduBase_LEDs_Output(EDUBASE_LED_ALL_ON);
+    led_mask &= 0x0FU;
+
+    if (led_mask == 0U)
+    {
+        LED_Off();
+        return;
+    }
+
+    EduBase_LEDs_Output(led_mask);
     led_pulse_remaining_ms = LED_PULSE_MS;
 }
 
