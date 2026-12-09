@@ -410,19 +410,9 @@
               <FilePath>.\Timer_0A_Interrupt.c</FilePath>
             </File>
             <File>
-              <FileName>Timer_1A_Interrupt.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Timer_1A_Interrupt.c</FilePath>
-            </File>
-            <File>
               <FileName>Music.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Music.c</FilePath>
-            </File>
-            <File>
-              <FileName>PWM.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\PWM.c</FilePath>
             </File>
             <File>
               <FileName>JingleBells_Song.c</FileName>
@@ -485,19 +475,9 @@
               <FilePath>.\Timer_0A_Interrupt.h</FilePath>
             </File>
             <File>
-              <FileName>Timer_1A_Interrupt.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\Timer_1A_Interrupt.h</FilePath>
-            </File>
-            <File>
               <FileName>Music.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Music.h</FilePath>
-            </File>
-            <File>
-              <FileName>PWM.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\PWM.h</FilePath>
             </File>
             <File>
               <FileName>JingleBells_song.h</FileName>
@@ -538,6 +518,16 @@
               <FileName>LED.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\LED.h</FilePath>
+            </File>
+            <File>
+              <FileName>EduBase_LCD.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\EduBase_LCD.h</FilePath>
+            </File>
+            <File>
+              <FileName>PMOD_Button.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\PMOD_Button.h</FilePath>
             </File>
           </Files>
         </Group>

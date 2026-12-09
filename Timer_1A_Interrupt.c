@@ -32,13 +32,11 @@ void Timer_1A_Interrupt_Init(void(*task)(void))
 	// Clear the TAEN bit (bit 0) of the GPTMCTL register to disable Timer 1A
 	TIMER1->CTL &= ~0x01;
 	
-	// Set the bits of the GPTMCFG field (bits 2 to 0) in the GPTMCFG register
-	// 0x4 = Select the 16-bit timer configuration
-	TIMER1->CFG |= 0x04;
+	// Set Timer 1 to 32-bit mode by clearing Bits 0 to 2 in the GPTMCFG register
+	TIMER1->CFG &= ~0xFF;
 	
-	// Set the bits of the TAMP field (Bits 1 to 0) in the GPTMTAMR register
-	// 0x2 = Periodic Timer Mode
-	TIMER1->TAMR |= 0x02;
+	// Set Timer 1A to One-Shot mode by setting Bit 0 to 1 
+	TIMER1->TAMR |= 0x01;
 	
 	// Clear the bits of the TAPSR field (Bits 7 to 0) in the 
 	// GPTMTAPR register before setting the prescale value
@@ -52,7 +50,7 @@ void Timer_1A_Interrupt_Init(void(*task)(void))
 	// Set the timer interval load value by writing to the 
 	// TAILR field (Bits 31 to 0) in the GPTMTAILR register
 	// Timer 0A Resolution: = (1 us * 1000) = 1 ms
-	TIMER1->TAILR = (1000 - 1);
+	// TIMER1->TAILR = (1000 - 1);
 	
 	// Set the TATOCINT bit (Bit 0) to 1 in the GPTMICR register
 	// The TATOCINT bit will be automatically cleared when it is set to 1
@@ -71,7 +69,7 @@ void Timer_1A_Interrupt_Init(void(*task)(void))
 	NVIC->ISER[0] |= (1 << 21);
 	
 	// Set the TAEN bit (Bit 0) in the GPTMCTL register to enable Timer 0A
-	TIMER1->CTL |= 0x01;
+	//TIMER1->CTL |= 0x01;
  }
  
  void TIMER1A_Handler(void)
