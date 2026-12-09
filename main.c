@@ -21,6 +21,7 @@
 #include "Speaker_Player.h"
 #include "SysTick_Delay.h"
 #include "Note.h"
+#include "Music.h"
 
 // Declare the function prototype for the user-defined function for Timer 0A
 //void Timer_0A_Periodic_Task(void);
@@ -64,12 +65,13 @@ int main(void)
 	// Initialize the SysTick timer used to provide blocking delay functions
 	SysTick_Delay_Init();
 	
-	uint16_t song_length = 7;;
+	SongInfo jinglebell_song = {jingleBells, jingleBellsLength, 110};
+	SongInfo felizNavidad_song = {felizNavidad, felizNavidadLength, 150};
+	SongInfo christmasTimeIsHere_song = {christmasTimeIsHere, christmasTimeIsHereLength, 75};
 	
 	while(1)
 	{
-		SongNote testSong[song_length] = {{C4, 1}, {D4, 1}, {E4, 1}, {F4, 1}, {A5, 1}, {B5, 1},{C5, 1}};
-		Play_Song(testSong, song_length, 60);
+		Play_Song(&felizNavidad_song);
 		SysTick_Delay1ms(1000);
 		
 	}
