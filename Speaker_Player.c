@@ -91,7 +91,7 @@ void Play_Note(SongNote note, uint16_t BPM)
   // The Duty Cycle is constantly 50% for now, so CMPA will always be just half of N
   uint16_t N = PWMSOURCEFREQ/note.Pitch;
   uint16_t LOAD = N - 1;
-  uint16_t CMPA = N/10 - 1;
+  uint16_t CMPA = N/20 - 1;
 
   PWM0->_3_LOAD = LOAD;
   PWM0->_3_CMPA = CMPA;
