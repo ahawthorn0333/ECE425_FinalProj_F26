@@ -5,47 +5,41 @@
 #include "EduBase_LCD.h"
 #include "Song_Menu.h"
 #include "Timer_0A_Interrupt.h"
+#include "PMOD_ENC.h"
 #include "PMOD_Button.h"
 #include "LED.h"
 #include "Speaker_Player.h"
 #include "Music.h"
 
-#define BEAT_EPSILON  0.001f
+#define BUTTON_DEBOUNCE_MS  20U
+#define BEAT_EPSILON        0.001f
+
+typedef struct
+{
+    uint8_t song_index;
+    uint8_t playing;
+    uint8_t paused;
+    uint8_t led_index;
+    uint32_t note_index;
+    float note_beats_remaining;
+} Playback_State;
 
 static volatile uint8_t pending_button_events = 0U;
+static volatile uint8_t pending_knob_click = 0U;
 
-/* Order matches Song_Menu.c: Jingle Bells, Christmas Time, Feliz Navidad. */
+static uint8_t knob_candidate = 0U;
+static uint8_t knob_stable = 0U;
+static uint8_t knob_debounce_count = 0U;
+
 static const SongInfo * const songs[SONG_MENU_COUNT] = {
     &jingleBellsInfo,
     &christmasTimeIsHereInfo,
     &felizNavidadInfo
 };
 
-/* Timer 0A samples the encoder and buttons and counts down LED pulses. */
-static void App_Timer_Task(void)
-{
-    Song_Menu_Timer_ISR();
-    pending_button_events |= PMOD_Button_Get_Pressed_Events();
-}
-
-static uint8_t Take_Button_Events(void)
-{
-    uint8_t events;
-    uint32_t previous_interrupt_state;
-
-    previous_interrupt_state = __get_PRIMASK();
-    __disable_irq();
-
-    events = pending_button_events;
-    pending_button_events = 0U;
-
-    if (previous_interrupt_state == 0U)
-    {
-        __enable_irq();
-    }
-
-    return events;
-}
+static const uint8_t note_led_masks[3] = {
+    LED0_MASK, LED1_MASK, LED2_MASK
+};
 
 static void Speaker_Output_On(void)
 {
@@ -58,6 +52,19 @@ static void Speaker_Output_Off(void)
 {
     PWM0->ENABLE &= ~0x40U;
     PWM0->_3_CTL &= ~0x01U;
+}
+
+static void Start_Song(Playback_State *player, uint8_t song_index)
+{
+    player->song_index = song_index;
+    player->note_index = 0U;
+    player->note_beats_remaining = 0.0f;
+    player->led_index = 0U;
+    player->playing = 1U;
+    player->paused = 0U;
+
+    Speaker_Output_Off();
+    LED_Off();
 }
 
 static uint32_t Beats_To_Milliseconds(float beats, uint16_t bpm)
@@ -79,21 +86,80 @@ static uint32_t Beats_To_Milliseconds(float beats, uint16_t bpm)
     return (uint32_t)(milliseconds + 0.5f);
 }
 
+/* Timer 0A samples controls and keeps the LED pulse timer running. */
+static void App_Timer_Task(void)
+{
+    uint8_t encoder_state;
+    uint8_t raw_knob_pressed;
+
+    encoder_state = PMOD_ENC_Get_State();
+    raw_knob_pressed =
+        (PMOD_ENC_Button_Read(encoder_state) == 0U) ? 1U : 0U;
+
+    if (raw_knob_pressed != knob_candidate)
+    {
+        knob_candidate = raw_knob_pressed;
+        knob_debounce_count = 0U;
+    }
+    else if (knob_debounce_count < BUTTON_DEBOUNCE_MS)
+    {
+        knob_debounce_count++;
+    }
+
+    if ((knob_debounce_count >= BUTTON_DEBOUNCE_MS) &&
+        (knob_stable != knob_candidate))
+    {
+        knob_stable = knob_candidate;
+
+        if (knob_stable != 0U)
+        {
+            pending_knob_click = 1U;
+        }
+    }
+
+    Song_Menu_Timer_ISR();
+    pending_button_events |= PMOD_Button_Get_Pressed_Events();
+}
+
+static void Take_Input_Events(
+    uint8_t *knob_click,
+    uint8_t *button_events)
+{
+    uint32_t previous_interrupt_state;
+
+    previous_interrupt_state = __get_PRIMASK();
+    __disable_irq();
+
+    *knob_click = pending_knob_click;
+    *button_events = pending_button_events;
+
+    pending_knob_click = 0U;
+    pending_button_events = 0U;
+
+    if (previous_interrupt_state == 0U)
+    {
+        __enable_irq();
+    }
+}
+
 int main(void)
 {
-    uint8_t active_song = 0U;
-    uint8_t playing = 0U;
-    uint8_t paused = 0U;
-    uint8_t button_events;
-
-    uint32_t note_index = 0U;
+    Playback_State player;
     const SongInfo *song;
     SongNote note_piece;
 
-    float note_beats_remaining = 0.0f;
-    float beats_until_led = 0.0f;
-    float chunk_beats;
+    uint8_t encoder_state;
+    uint8_t knob_click;
+    uint8_t button_events;
     uint32_t rest_time_ms;
+    float chunk_beats;
+
+    player.song_index = 0U;
+    player.note_index = 0U;
+    player.note_beats_remaining = 0.0f;
+    player.led_index = 0U;
+    player.playing = 0U;
+    player.paused = 0U;
 
     SysTick_Delay_Init();
     EduBase_LCD_Init();
@@ -103,137 +169,132 @@ int main(void)
 
     Song_Menu_Init();
 
-    /*
-     * Prime the encoder's previous state before Timer 0A starts.
-     * The second init clears any false first rotation and shows song 1.
-     */
+    /* Prime the encoder state so startup isn't counted as a turn. */
     Song_Menu_Timer_ISR();
     Song_Menu_Init();
+
+    encoder_state = PMOD_ENC_Get_State();
+    knob_candidate =
+        (PMOD_ENC_Button_Read(encoder_state) == 0U) ? 1U : 0U;
+    knob_stable = knob_candidate;
+    knob_debounce_count = BUTTON_DEBOUNCE_MS;
 
     Timer_0A_Interrupt_Init(&App_Timer_Task);
 
     while (1)
     {
         Song_Menu_Update();
-        button_events = Take_Button_Events();
+        Take_Input_Events(&knob_click, &button_events);
 
-        /* BTN3: restart the current song, or the selected song if stopped. */
+        /* Turning the encoder selects; pressing it plays that selection. */
+        if (knob_click != 0U)
+        {
+            Start_Song(&player, Song_Menu_Get_Selected());
+        }
+
+        /* The separate four-button Pmod controls playback, not menu selection. */
         if ((button_events & PMOD_BUTTON_RESTART_MASK) != 0U)
         {
-            if ((playing == 0U) && (paused == 0U))
+            if ((player.playing == 0U) && (player.paused == 0U))
             {
-                active_song = Song_Menu_Get_Selected();
+                Start_Song(&player, Song_Menu_Get_Selected());
             }
-
-            note_index = 0U;
-            note_beats_remaining = 0.0f;
-            beats_until_led = 0.0f;
-            playing = 1U;
-            paused = 0U;
-
-            Speaker_Output_Off();
-            LED_Off();
+            else
+            {
+                Start_Song(&player, player.song_index);
+            }
         }
-        /* BTN2: advance the menu and immediately start that song. */
         else if ((button_events & PMOD_BUTTON_NEXT_MASK) != 0U)
         {
-            active_song = Song_Menu_Advance();
-
-            note_index = 0U;
-            note_beats_remaining = 0.0f;
-            beats_until_led = 0.0f;
-            playing = 1U;
-            paused = 0U;
-
-            Speaker_Output_Off();
-            LED_Off();
+            if ((player.playing != 0U) || (player.paused != 0U))
+            {
+                uint8_t next_song =
+                    (uint8_t)((player.song_index + 1U) % SONG_MENU_COUNT);
+                Start_Song(&player, next_song);
+            }
         }
-        /* BTN1: pause. */
         else if ((button_events & PMOD_BUTTON_PAUSE_MASK) != 0U)
         {
-            if (playing != 0U)
+            if (player.playing != 0U)
             {
-                playing = 0U;
-                paused = 1U;
-
+                player.playing = 0U;
+                player.paused = 1U;
                 Speaker_Output_Off();
                 LED_Off();
             }
         }
-        /* BTN0: resume, or start the currently selected song. */
         else if ((button_events & PMOD_BUTTON_PLAY_MASK) != 0U)
         {
-            if (paused != 0U)
+            if (player.paused != 0U)
             {
-                paused = 0U;
-                playing = 1U;
+                player.paused = 0U;
+                player.playing = 1U;
             }
-            else if (playing == 0U)
+            else if (player.playing == 0U)
             {
-                active_song = Song_Menu_Get_Selected();
-                note_index = 0U;
-                note_beats_remaining = 0.0f;
-                beats_until_led = 0.0f;
-                playing = 1U;
+                Start_Song(&player, Song_Menu_Get_Selected());
             }
         }
 
         Song_Menu_Update();
 
-        if (playing == 0U)
+        if (player.playing == 0U)
         {
             SysTick_Delay1ms(5U);
             continue;
         }
 
-        song = songs[active_song];
+        song = songs[player.song_index];
 
-        if (note_index >= song->song_length)
+        if (player.note_index >= song->song_length)
         {
-            playing = 0U;
-            paused = 0U;
-
+            player.playing = 0U;
+            player.paused = 0U;
             Speaker_Output_Off();
             LED_Off();
             continue;
         }
 
-        if (note_beats_remaining <= BEAT_EPSILON)
+        /* A new note begins when no beats remain from the previous note. */
+        if (player.note_beats_remaining <= BEAT_EPSILON)
         {
-            note_beats_remaining = song->notes[note_index].Duration;
+            player.note_beats_remaining =
+                song->notes[player.note_index].Duration;
+
+            if (player.note_beats_remaining <= BEAT_EPSILON)
+            {
+                player.note_index++;
+                continue;
+            }
+
+            if (song->notes[player.note_index].Pitch == REST)
+            {
+                LED_Off();
+            }
+            else
+            {
+                LED_Ctl(note_led_masks[player.led_index]);
+                player.led_index++;
+                if (player.led_index >= 3U)
+                {
+                    player.led_index = 0U;
+                }
+            }
         }
 
-        if (note_beats_remaining <= BEAT_EPSILON)
+        /* Limit each blocking playback chunk to one beat for button response. */
+        chunk_beats = player.note_beats_remaining;
+        if (chunk_beats > 1.0f)
         {
-            note_index++;
-            continue;
+            chunk_beats = 1.0f;
         }
 
-        /* Pulse the LEDs at each beat boundary. */
-        if (beats_until_led <= BEAT_EPSILON)
-        {
-            LED_Ctl();
-            beats_until_led = 1.0f;
-        }
-
-        /*
-         * Split long notes at beat boundaries so the main loop can check
-         * button events between chunks.
-         */
-        chunk_beats = note_beats_remaining;
-
-        if (chunk_beats > beats_until_led)
-        {
-            chunk_beats = beats_until_led;
-        }
-
-        note_piece = song->notes[note_index];
+        note_piece = song->notes[player.note_index];
         note_piece.Duration = chunk_beats;
 
         if (note_piece.Pitch == REST)
         {
             Speaker_Output_Off();
-
             rest_time_ms =
                 Beats_To_Milliseconds(chunk_beats, song->tempo_bpm);
             SysTick_Delay1ms(rest_time_ms);
@@ -244,18 +305,12 @@ int main(void)
             Play_Note(note_piece, song->tempo_bpm);
         }
 
-        note_beats_remaining -= chunk_beats;
-        beats_until_led -= chunk_beats;
+        player.note_beats_remaining -= chunk_beats;
 
-        if (note_beats_remaining <= BEAT_EPSILON)
+        if (player.note_beats_remaining <= BEAT_EPSILON)
         {
-            note_beats_remaining = 0.0f;
-            note_index++;
-        }
-
-        if (beats_until_led <= BEAT_EPSILON)
-        {
-            beats_until_led = 0.0f;
+            player.note_beats_remaining = 0.0f;
+            player.note_index++;
         }
     }
 }

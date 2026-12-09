@@ -142,38 +142,37 @@ const SongInfo felizNavidadInfo = {
 
 
 const SongNote christmasTimeIsHere[] = {
-    
-    // First pass
-    {E5, 0.5f}, {C5, 0.5f}, {C5, 1.5f}, {A4, 0.5f}, {A4, 3.0f},
-    {C5, 0.5f}, {C5, 0.5f}, {C5, 1.5f}, {A4, 0.5f}, {A4, 3.0f},
+    /* First pass */
+    {D5, 0.5f}, {BB4, 0.5f}, {BB4, 1.5f}, {G4, 0.5f}, {G4, 3.0f},
+    {BB4, 0.5f}, {BB4, 0.5f}, {BB4, 1.5f}, {G4, 0.5f}, {G4, 3.0f},
 
-    {A4, 0.5f}, {F4, 0.5f}, {F4, 1.5f}, {E4, 0.5f},
-    {G4, 0.5f}, {E4, 0.5f}, {E4, 1.5f}, {EB4, 0.5f},
-    {D4, 0.5f}, {F4, 0.5f}, {D4, 1.0f}, {F4, 0.5f}, {F4, 0.5f},
-    {G4, 3.0f},  // First ending
+    {G4, 0.5f}, {EB4, 0.5f}, {EB4, 1.5f}, {D4, 0.5f},
+    {F4, 0.5f}, {D4, 0.5f}, {D4, 1.5f}, {C4S, 0.5f},
+    {C4, 0.5f}, {EB4, 0.5f}, {C4, 1.0f}, {EB4, 0.5f}, {EB4, 0.5f},
+    {F4, 3.0f},  /* First ending */
 
-    // Repeat with second ending
-    {E5, 0.5f}, {C5, 0.5f}, {C5, 1.5f}, {A4, 0.5f}, {A4, 3.0f},
-    {E5, 0.5f}, {C5, 0.5f}, {C5, 1.5f}, {A4, 0.5f}, {A4, 3.0f},
+    /* Repeat with second ending */
+    {D5, 0.5f}, {BB4, 0.5f}, {BB4, 1.5f}, {G4, 0.5f}, {G4, 3.0f},
+    {D5, 0.5f}, {BB4, 0.5f}, {BB4, 1.5f}, {G4, 0.5f}, {G4, 3.0f},
 
-    {A4, 0.5f}, {F4, 0.5f}, {F4, 1.5f}, {E4, 0.5f},
-    {G4, 0.5f}, {E4, 0.5f}, {E4, 1.5f}, {EB4, 0.5f},
-    {D4, 0.5f}, {F4, 0.5f}, {D4, 1.0f}, {F4, 1.0f},
-    {G4, 3.0f},  // Second ending
+    {G4, 0.5f}, {EB4, 0.5f}, {EB4, 1.5f}, {D4, 0.5f},
+    {F4, 0.5f}, {D4, 0.5f}, {D4, 1.5f}, {C4S, 0.5f},
+    {C4, 0.5f}, {EB4, 0.5f}, {C4, 1.0f}, {EB4, 1.0f},
+    {F4, 3.0f},  /* Second ending */
 
-    // Sleigh bells / beauty
-    {C5, 0.5f}, {AB4, 0.5f}, {AB4, 1.5f}, {C5, 0.5f}, {C5, 3.0f},
-    {C5, 0.5f}, {AB4, 0.5f}, {AB4, 1.5f}, {C5, 0.5f}, {C5, 3.0f},
+    /* Sleigh bells / beauty */
+    {BB4, 0.5f}, {F4S, 0.5f}, {F4S, 1.5f}, {BB4, 0.5f}, {BB4, 3.0f},
+    {BB4, 0.5f}, {F4S, 0.5f}, {F4S, 1.5f}, {BB4, 0.5f}, {BB4, 3.0f},
 
-    // Yule-tide / joyful memories
-    {C5, 0.5f}, {A4, 0.5f}, {A4, 1.5f}, {C5, 0.5f},
-    {C5, 1.0f}, {A4, 0.5f}, {A4, 1.5f},
+    /* Yule-tide / joyful memories */
+    {BB4, 0.5f}, {G4, 0.5f}, {G4, 1.5f}, {BB4, 0.5f},
+    {BB4, 1.0f}, {G4, 0.5f}, {G4, 1.5f},
 
-    {A4, 0.5f}, {BB4, 0.5f}, {G4, 1.0f},
-    {G4, 0.5f}, {A4, 0.5f}, {A4, 3.0f},
+    {G4, 0.5f}, {G4S, 0.5f}, {F4, 1.0f},
+    {F4, 0.5f}, {G4, 0.5f}, {G4, 3.0f},
 
-    // Final phrase
-    {E5, 0.5f}, {C5, 0.5f}, {C5, 1.5f}, {A4, 0.5f}, {A4, 3.0f}
+    /* Final phrase */
+    {D5, 0.5f}, {BB4, 0.5f}, {BB4, 1.5f}, {G4, 0.5f}, {G4, 3.0f}
 };
 
 const uint32_t christmasTimeIsHereLength =
@@ -183,5 +182,5 @@ const uint32_t christmasTimeIsHereLength =
 const SongInfo christmasTimeIsHereInfo = {
     christmasTimeIsHere,
     christmasTimeIsHereLength,
-    120
+    75
 };
