@@ -71,3 +71,7 @@ void Play_Note(SongNote note, uint16_t BPM);
  
 void Play_Song(SongNote song[], uint16_t song_length, uint16_t BPM);
 
+void Play_Note_Test(SongNote note); 
+
+void Freq_Sweep_Test(void);
+
