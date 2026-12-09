@@ -1,5 +1,6 @@
 #include "Speaker_Player.h"
 #include "TM4C123GH6PM.h"
+#include "Music.h"
 #include "Note.h"
 #include "SysTick_Delay.h"
 
@@ -24,7 +25,8 @@ void Speaker_Init(void)
 	SYSCTL->RCGCPWM |= 0x01;
 	
 	while ((SYSCTL->PRGPIO & 0x04) == 0);
-	while ((SYSCTL->PRPWM & 0x01) == 0);
+	while ((SYSCTL->PRPWM & 0x01) == 0)
+	;
 	
 	// Set the PWM clock to use the system clock (50 MHz) divided by 4 by clearing Bits 17 to 19 and then setting Bit 17 (PWMDIV = 0x1)
 	// and setting Bit 20 (USEPWMDIV = 0x1)
@@ -111,15 +113,15 @@ void Play_Note(SongNote note, uint16_t BPM)
   
 }
 
-void Play_Song(SongNote song[], uint16_t song_length, uint16_t BPM)
+void Play_Song(SongInfo* song)
 {
 	PWM0->SYNC |= 0x8;
 	PWM0->ENABLE |= 0x40;
 	PWM0->_3_CTL |= 0x1;
 	
-	for(uint32_t i = 0; i < song_length; i++)
+	for(uint32_t i = 0; i < song->song_length; i++)
 	{
-		Play_Note(song[i], BPM);
+		Play_Note(song->notes[i], song->tempo_bpm);
 	}
 	PWM0->ENABLE &= ~0x40;
 	PWM0->_3_CTL &= 0x1;
