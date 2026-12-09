@@ -23,7 +23,4 @@ typedef struct {
     uint16_t tempo_bpm;
 } SongInfo;
 
-void Play_Note(SongNote note, uint16_t tempo_bpm);
-void Play_Song(const SongInfo *song);
-
 #endif
