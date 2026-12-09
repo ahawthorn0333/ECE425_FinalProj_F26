@@ -539,6 +539,11 @@
               <FileType>5</FileType>
               <FilePath>.\LED.h</FilePath>
             </File>
+            <File>
+              <FileName>EduBase_LCD.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\EduBase_LCD.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
