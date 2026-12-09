@@ -415,21 +415,6 @@
               <FilePath>.\Music.c</FilePath>
             </File>
             <File>
-              <FileName>JingleBells_Song.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\JingleBells_Song.c</FilePath>
-            </File>
-            <File>
-              <FileName>FelizNavidad_song.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\FelizNavidad_song.c</FilePath>
-            </File>
-            <File>
-              <FileName>ctih.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\ctih.c</FilePath>
-            </File>
-            <File>
               <FileName>EduBase_LCD.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\EduBase_LCD.c</FilePath>
@@ -453,6 +438,11 @@
               <FileName>Speaker_Player.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Speaker_Player.c</FilePath>
+            </File>
+            <File>
+              <FileName>PMOD_Button.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\PMOD_Button.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -478,21 +468,6 @@
               <FileName>Music.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Music.h</FilePath>
-            </File>
-            <File>
-              <FileName>JingleBells_song.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\JingleBells_song.h</FilePath>
-            </File>
-            <File>
-              <FileName>FelizNavidad_song.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\FelizNavidad_song.h</FilePath>
-            </File>
-            <File>
-              <FileName>ctih.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\ctih.h</FilePath>
             </File>
             <File>
               <FileName>Speaker_Player.h</FileName>
