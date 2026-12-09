@@ -1,179 +1,261 @@
-/*
- * @file main.c
- *
- * @brief Main source code for the Timers program.
- *
- * This file contains the main entry point and function definitions for the Timers program.
- * It interfaces with the following:
- *  - User LED (RGB) Tiva C Series TM4C123G LaunchPad
- *	- EduBase Board LEDs (LED0 - LED3)
- *	- EduBase Board Push Buttons (SW2 - SW5)
- *	- EduBase Board Seven-Segment Display
- *
- * @note The following timers will be used to demonstrate periodic interrupts: Timer 0A and Timer 1A.
- *
- * @author Abigale Hawthorn
- */
+#include <stdint.h>
 
 #include "TM4C123GH6PM.h"
-#include "GPIO.h"
-#include "Timer_0A_Interrupt.h"
-#include "Speaker_Player.h"
 #include "SysTick_Delay.h"
-#include "Note.h"
-#include "Music.h"
 #include "EduBase_LCD.h"
 #include "Song_Menu.h"
+#include "Timer_0A_Interrupt.h"
+#include "PMOD_Button.h"
 #include "LED.h"
+#include "Speaker_Player.h"
+#include "Music.h"
 
-// Declare the function prototype for the user-defined function for Timer 0A
-//void Timer_0A_Periodic_Task(void);
+#define BEAT_EPSILON  0.001f
 
-// Declare the function prototype for the user-defined function for Timer 1A
-//void Timer_1A_One_Shot_Task(void);
+static volatile uint8_t pending_button_events = 0U;
 
-// Initialize a static global variable for Timer 0A to keep track of elapsed time in ms
-static uint32_t Timer_0A_ms_elapsed = 0;
+/* Order matches Song_Menu.c: Jingle Bells, Christmas Time, Feliz Navidad. */
+static const SongInfo * const songs[SONG_MENU_COUNT] = {
+    &jingleBellsInfo,
+    &christmasTimeIsHereInfo,
+    &felizNavidadInfo
+};
 
-// Initialize a static global variable for Timer 1A to keep track of elapsed time in ms
-//static uint32_t Timer_1A_ms_elapsed = 0;
+/* Timer 0A samples the encoder and buttons and counts down LED pulses. */
+static void App_Timer_Task(void)
+{
+    Song_Menu_Timer_ISR();
+    pending_button_events |= PMOD_Button_Get_Pressed_Events();
+}
 
-// Initialize a static global variable to store the returned toggle rate (in ms)
-static uint32_t toggle_rate_ms = 500;
+static uint8_t Take_Button_Events(void)
+{
+    uint8_t events;
+    uint32_t previous_interrupt_state;
 
-// Initialize a static uint8_t global variable that will be incremented
-// in the Timer 0A periodic task
-static uint8_t count = 0;
+    previous_interrupt_state = __get_PRIMASK();
+    __disable_irq();
+
+    events = pending_button_events;
+    pending_button_events = 0U;
+
+    if (previous_interrupt_state == 0U)
+    {
+        __enable_irq();
+    }
+
+    return events;
+}
+
+static void Speaker_Output_On(void)
+{
+    PWM0->SYNC |= 0x08U;
+    PWM0->_3_CTL |= 0x01U;
+    PWM0->ENABLE |= 0x40U;
+}
+
+static void Speaker_Output_Off(void)
+{
+    PWM0->ENABLE &= ~0x40U;
+    PWM0->_3_CTL &= ~0x01U;
+}
+
+static uint32_t Beats_To_Milliseconds(float beats, uint16_t bpm)
+{
+    float milliseconds;
+
+    if (bpm == 0U)
+    {
+        return 1U;
+    }
+
+    milliseconds = (60000.0f * beats) / (float)bpm;
+
+    if (milliseconds < 1.0f)
+    {
+        return 1U;
+    }
+
+    return (uint32_t)(milliseconds + 0.5f);
+}
 
 int main(void)
 {
-	// Initialize the PWM for the speaker (Port C)
-	Speaker_Init();
-	
-	EduBase_LCD_Init();
-	
-	// Initialize the LEDs on the EduBase board (Port B)
-	EduBase_LEDs_Init();
-	
-	// Configure PF3
-	RGB_LED_Init();
-	
-	// Initialize the buttons (SW2 - SW5) on the EduBase board (Port D)
-	EduBase_Button_Init();
-	
-	// Initialize Timer 0A to generate periodic interrupts every 1 ms
-	//Timer_0A_Interrupt_Init(&Timer_0A_Periodic_Task);
-	
-	// Initialize Timer 1A to generate periodic interrupts every 1 ms
-	Timer_1A_Interrupt_Init();
-	
-	Song_Menu_Init();
-	
-  Timer_0A_Interrupt_Init(&Song_Menu_Timer_ISR);
-	
-	// Initialize the SysTick timer used to provide blocking delay functions
-	SysTick_Delay_Init();
-	
-	uint16_t elapsed_ms = 0U;
-  uint8_t led_test_step = 0U;
-	
-	SongInfo jinglebell_song = {jingleBells, jingleBellsLength, 110};
-	SongInfo felizNavidad_song = {felizNavidad, felizNavidadLength, 150};
-	SongInfo christmasTimeIsHere_song = {christmasTimeIsHere, christmasTimeIsHereLength, 75};
-	
-	while (1)
+    uint8_t active_song = 0U;
+    uint8_t playing = 0U;
+    uint8_t paused = 0U;
+    uint8_t button_events;
+
+    uint32_t note_index = 0U;
+    const SongInfo *song;
+    SongNote note_piece;
+
+    float note_beats_remaining = 0.0f;
+    float beats_until_led = 0.0f;
+    float chunk_beats;
+    uint32_t rest_time_ms;
+
+    SysTick_Delay_Init();
+    EduBase_LCD_Init();
+    Speaker_Init();
+    Timer_1A_Interrupt_Init();
+    PMOD_Button_Init();
+
+    Song_Menu_Init();
+
+    /*
+     * Prime the encoder's previous state before Timer 0A starts.
+     * The second init clears any false first rotation and shows song 1.
+     */
+    Song_Menu_Timer_ISR();
+    Song_Menu_Init();
+
+    Timer_0A_Interrupt_Init(&App_Timer_Task);
+
+    while (1)
     {
-        /* Keep the LCD menu responsive to encoder rotation. */
         Song_Menu_Update();
+        button_events = Take_Button_Events();
 
-        /* Change the LED test pattern every 500 ms. */
-        if (elapsed_ms >= 500U)
+        /* BTN3: restart the current song, or the selected song if stopped. */
+        if ((button_events & PMOD_BUTTON_RESTART_MASK) != 0U)
         {
-            switch (led_test_step)
+            if ((playing == 0U) && (paused == 0U))
             {
-                case 0U:
-                    EduBase_LEDs_Output(0x01U); /* PB0 */
-                    break;
-
-                case 1U:
-                    EduBase_LEDs_Output(0x02U); /* PB1 */
-                    break;
-
-                case 2U:
-                    EduBase_LEDs_Output(0x04U); /* PB2 */
-                    break;
-
-                case 3U:
-                    EduBase_LEDs_Output(EDUBASE_LED_ALL_OFF);
-                    break;
-
-                default:
-                    LED_Ctl(); /* Pulse all EduBase LED outputs */
-                    break;
+                active_song = Song_Menu_Get_Selected();
             }
 
-            led_test_step++;
-            if (led_test_step > 4U)
-            {
-                led_test_step = 0U;
-            }
+            note_index = 0U;
+            note_beats_remaining = 0.0f;
+            beats_until_led = 0.0f;
+            playing = 1U;
+            paused = 0U;
 
-            elapsed_ms = 0U;
+            Speaker_Output_Off();
+            LED_Off();
+        }
+        /* BTN2: advance the menu and immediately start that song. */
+        else if ((button_events & PMOD_BUTTON_NEXT_MASK) != 0U)
+        {
+            active_song = Song_Menu_Advance();
+
+            note_index = 0U;
+            note_beats_remaining = 0.0f;
+            beats_until_led = 0.0f;
+            playing = 1U;
+            paused = 0U;
+
+            Speaker_Output_Off();
+            LED_Off();
+        }
+        /* BTN1: pause. */
+        else if ((button_events & PMOD_BUTTON_PAUSE_MASK) != 0U)
+        {
+            if (playing != 0U)
+            {
+                playing = 0U;
+                paused = 1U;
+
+                Speaker_Output_Off();
+                LED_Off();
+            }
+        }
+        /* BTN0: resume, or start the currently selected song. */
+        else if ((button_events & PMOD_BUTTON_PLAY_MASK) != 0U)
+        {
+            if (paused != 0U)
+            {
+                paused = 0U;
+                playing = 1U;
+            }
+            else if (playing == 0U)
+            {
+                active_song = Song_Menu_Get_Selected();
+                note_index = 0U;
+                note_beats_remaining = 0.0f;
+                beats_until_led = 0.0f;
+                playing = 1U;
+            }
         }
 
-        SysTick_Delay1ms(5U);
-        elapsed_ms += 5U;
+        Song_Menu_Update();
+
+        if (playing == 0U)
+        {
+            SysTick_Delay1ms(5U);
+            continue;
+        }
+
+        song = songs[active_song];
+
+        if (note_index >= song->song_length)
+        {
+            playing = 0U;
+            paused = 0U;
+
+            Speaker_Output_Off();
+            LED_Off();
+            continue;
+        }
+
+        if (note_beats_remaining <= BEAT_EPSILON)
+        {
+            note_beats_remaining = song->notes[note_index].Duration;
+        }
+
+        if (note_beats_remaining <= BEAT_EPSILON)
+        {
+            note_index++;
+            continue;
+        }
+
+        /* Pulse the LEDs at each beat boundary. */
+        if (beats_until_led <= BEAT_EPSILON)
+        {
+            LED_Ctl();
+            beats_until_led = 1.0f;
+        }
+
+        /*
+         * Split long notes at beat boundaries so the main loop can check
+         * button events between chunks.
+         */
+        chunk_beats = note_beats_remaining;
+
+        if (chunk_beats > beats_until_led)
+        {
+            chunk_beats = beats_until_led;
+        }
+
+        note_piece = song->notes[note_index];
+        note_piece.Duration = chunk_beats;
+
+        if (note_piece.Pitch == REST)
+        {
+            Speaker_Output_Off();
+
+            rest_time_ms =
+                Beats_To_Milliseconds(chunk_beats, song->tempo_bpm);
+            SysTick_Delay1ms(rest_time_ms);
+        }
+        else
+        {
+            Speaker_Output_On();
+            Play_Note(note_piece, song->tempo_bpm);
+        }
+
+        note_beats_remaining -= chunk_beats;
+        beats_until_led -= chunk_beats;
+
+        if (note_beats_remaining <= BEAT_EPSILON)
+        {
+            note_beats_remaining = 0.0f;
+            note_index++;
+        }
+
+        if (beats_until_led <= BEAT_EPSILON)
+        {
+            beats_until_led = 0.0f;
+        }
     }
 }
-
-/**
- * @brief Timer_0A_Periodic_Task increments the Timer_0A_ms_elapsed variable by 1
- * for each time an interrupt is generated by timer 0A
- *
- * @param None
- *
- * @return None
- */
-
-void Timer_0A_Periodic_Task(void)
-{
-	Timer_0A_ms_elapsed++;
-	
-	if (Timer_0A_ms_elapsed >= toggle_rate_ms)
-	{
-		Timer_0A_ms_elapsed = 0;
-		GPIOB->DATA = GPIOB->DATA ^ 0x01;
-		
-		if (count >= 15)
-		{
-			count = 0;
-		}
-		
-		else
-		{
-			count = count + 1;
-		}
-	}
-}
-
-/**
- * @brief Timer_1A_Periodic_Task increments the Timer_1A_ms_elapsed variable by 1
- * for each time an interrupt is generated by timer 1A
- *
- * @param None
- *
- * @return None
- */
-/*
-void Timer_1A_One_Shot_Task(void)
-{
-	Timer_1A_ms_elapsed++;
-	
-	if (Timer_1A_ms_elapsed >= 1000)
-	{
-		Timer_1A_ms_elapsed = 0;
-		GPIOF->DATA = GPIOF->DATA ^ 0x08;
-	
-	}
-}
-*/
