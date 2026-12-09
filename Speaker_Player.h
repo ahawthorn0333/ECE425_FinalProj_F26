@@ -17,9 +17,37 @@
  * @author Raxe Magana
  */
  
- #include "TM4C123GH6PM.h"
  #include "Note.h"
+ #include "Music.h"
+ #include "TM4C123GH6PM.h"
  
+
+/**
+ * @brief Initializes the Timer 1A peripheral to generate periodic interrupts.
+ *
+ * This function initializes the Timer 1A peripheral to generate periodic interrupts for executing a user-defined task.
+ * It configures Timer 1A with a 1 ms interval using the 50MHs system clock source
+ * The provided task function will be executed whenever Timer 1A generates an interupt.
+ ( The priority level is set to 1.
+ *
+ * @param task A pointer to the user-defined function to be executed upon Timer 1A interrupt.
+ *
+ * @return None
+ */
+void Timer_1A_Interrupt_Init(void);
+
+/**
+ * @brief The interrupt service routine (ISR) for Timer 1A.
+ *
+ * This function is the interrupt service routine (ISR) for the Timer 1A peripheral.
+ * It checks the Timer 1A time-out interrupt flag and executes the user-defined task function if the flag is set.
+ * After executing the task function, it acknowledges the Timer 1A interrupts and clears it.
+ *
+ * @param None
+ *
+ * @return None
+ */
+void TIMER1A_Handler(void);
  
  /**
  * @brief The initializer for the speaker on the EduBase Board
@@ -31,7 +59,6 @@
  */
 void Speaker_Init(void);
 
-
 /**
  * @brief The initializer for the speaker on the EduBase Board
  *
@@ -40,6 +67,12 @@ void Speaker_Init(void);
  *
  * @return None
  */
- void Play_Note(Note note, uint16_t BPM);
 
+void Play_Note(SongNote note, uint16_t BPM); 
+ 
+void Play_Song(SongInfo* song);
+
+void Play_Note_Test(SongNote note); 
+
+void Freq_Sweep_Test(void);
 

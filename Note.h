@@ -46,6 +46,7 @@
 #define A5S  932
 #define B5   988
 
+/* Rest */
 #define REST 0
 
 typedef struct {
