@@ -23,4 +23,19 @@ typedef struct {
     uint16_t tempo_bpm;
 } SongInfo;
 
+/* Song arrays */
+extern const SongNote jingleBells[];
+extern const SongNote felizNavidad[];
+extern const SongNote christmasTimeIsHere[];
+
+/* Song lengths */
+extern const uint32_t jingleBellsLength;
+extern const uint32_t felizNavidadLength;
+extern const uint32_t christmasTimeIsHereLength;
+
+/* Complete song information */
+extern const SongInfo jingleBellsInfo;
+extern const SongInfo felizNavidadInfo;
+extern const SongInfo christmasTimeIsHereInfo;
+
 #endif

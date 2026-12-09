@@ -5,11 +5,13 @@
  *
  * This file contains note frequencies used by all songs.
  * 
- * @Author Abigale Hawthorn
+ * @author Abigale Hawthorn
  */
 
 #ifndef NOTE_H
 #define NOTE_H
+
+#include <stdint.h>
 
 /* Fourth octave */
 #define C4   262
@@ -25,6 +27,11 @@
 #define A4S  466
 #define B4   494
 
+/* Enharmonic aliases */
+#define EB4  D4S
+#define AB4  G4S
+#define BB4  A4S
+
 /* Fifth octave */
 #define C5   523
 #define C5S  554
@@ -38,6 +45,8 @@
 #define A5   880
 #define A5S  932
 #define B5   988
+
+#define REST 0
 
 typedef struct {
     int Pitch;
