@@ -75,17 +75,20 @@ const SongInfo jingleBellsInfo = {
 };
 
 const SongNote felizNavidad[] = {
-    /* First phrase */
-    {G4, 1.0f}, {C5, 1.0f}, {B4, 0.5f}, {C5, 0.5f}, {A4, 0.5f},
+        /* First phrase */
+    {G4, 0.5f}, {C5, 2.0f}, {REST, 1.0f},
+    {B4, 0.5f}, {C5, 0.5f}, {A4, 1.5f},
     {REST, 2.0f},
 
     /* Second phrase */
-    {A4, 1.0f}, {D5, 1.0f}, {C5, 0.5f}, {A4, 0.5f}, {G4, 0.5f},
+    {A4, 0.5f}, {D5, 2.0f}, {REST, 1.0f},
+    {C5, 0.5f}, {A4, 0.5f}, {G4, 1.5f},
     {REST, 2.0f},
 
-    /* Third phrase */
-    {A4, 1.0f}, {D5, 1.0f}, {C5, 0.5f}, {A4, 0.5f}, {G4, 0.5f},
-
+    /* Third phrase, then continue into the next line */
+    {G4, 0.5f}, {C5, 2.0f}, {REST, 1.0f},
+    {B4, 0.5f}, {C5, 0.5f}, {A4, 1.0f},
+		
     /* End of the Spanish section */
     {F4, 2.0f}, NOTE_WITH_GAP(A4, 2.0f), {A4, 1.0f},
     NOTE_WITH_GAP(G4, 2.0f), {G4, 1.0f}, {A4, 1.0f}, {G4, 2.0f},
