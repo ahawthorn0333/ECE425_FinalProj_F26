@@ -22,6 +22,9 @@
 #include "SysTick_Delay.h"
 #include "Note.h"
 #include "Music.h"
+#include "EduBase_LCD.h"
+#include "Song_Menu.h"
+#include "LED.h"
 
 // Declare the function prototype for the user-defined function for Timer 0A
 //void Timer_0A_Periodic_Task(void);
@@ -33,7 +36,7 @@
 static uint32_t Timer_0A_ms_elapsed = 0;
 
 // Initialize a static global variable for Timer 1A to keep track of elapsed time in ms
-static uint32_t Timer_1A_ms_elapsed = 0;
+//static uint32_t Timer_1A_ms_elapsed = 0;
 
 // Initialize a static global variable to store the returned toggle rate (in ms)
 static uint32_t toggle_rate_ms = 500;
@@ -46,6 +49,8 @@ int main(void)
 {
 	// Initialize the PWM for the speaker (Port C)
 	Speaker_Init();
+	
+	EduBase_LCD_Init();
 	
 	// Initialize the LEDs on the EduBase board (Port B)
 	EduBase_LEDs_Init();
@@ -62,19 +67,63 @@ int main(void)
 	// Initialize Timer 1A to generate periodic interrupts every 1 ms
 	Timer_1A_Interrupt_Init();
 	
+	Song_Menu_Init();
+	
+  Timer_0A_Interrupt_Init(&Song_Menu_Timer_ISR);
+	
 	// Initialize the SysTick timer used to provide blocking delay functions
 	SysTick_Delay_Init();
+	
+	uint16_t elapsed_ms = 0U;
+  uint8_t led_test_step = 0U;
 	
 	SongInfo jinglebell_song = {jingleBells, jingleBellsLength, 110};
 	SongInfo felizNavidad_song = {felizNavidad, felizNavidadLength, 150};
 	SongInfo christmasTimeIsHere_song = {christmasTimeIsHere, christmasTimeIsHereLength, 75};
 	
-	while(1)
-	{
-		Play_Song(&felizNavidad_song);
-		SysTick_Delay1ms(1000);
-		
-	}
+	while (1)
+    {
+        /* Keep the LCD menu responsive to encoder rotation. */
+        Song_Menu_Update();
+
+        /* Change the LED test pattern every 500 ms. */
+        if (elapsed_ms >= 500U)
+        {
+            switch (led_test_step)
+            {
+                case 0U:
+                    EduBase_LEDs_Output(0x01U); /* PB0 */
+                    break;
+
+                case 1U:
+                    EduBase_LEDs_Output(0x02U); /* PB1 */
+                    break;
+
+                case 2U:
+                    EduBase_LEDs_Output(0x04U); /* PB2 */
+                    break;
+
+                case 3U:
+                    EduBase_LEDs_Output(EDUBASE_LED_ALL_OFF);
+                    break;
+
+                default:
+                    LED_Ctl(); /* Pulse all EduBase LED outputs */
+                    break;
+            }
+
+            led_test_step++;
+            if (led_test_step > 4U)
+            {
+                led_test_step = 0U;
+            }
+
+            elapsed_ms = 0U;
+        }
+
+        SysTick_Delay1ms(5U);
+        elapsed_ms += 5U;
+    }
 }
 
 /**
