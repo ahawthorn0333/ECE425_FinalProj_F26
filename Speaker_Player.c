@@ -1,14 +1,47 @@
 #include "Speaker_Player.h"
 #include "TM4C123GH6PM.h"
 #include "Note.h"
+#include "SysTick_Delay.h"
 
-#define PWMSOURCEFREQ 8000000
+// PWMSOURCEFREQ is the frequency that the PWM runs at which
+// is equal to SysClk/PWMDIV. Currently, it is assumed that SysClk = 50 MHz,
+// 50 MHz / 4 = 12.5 MHz
+// 20 MHz / 4 = 5 MHz
+// 16 MHz / 4 = 4 MHz
+// so PWMSORUCEFREQ = 50/4 = 12.5 MHz
+#define PWMSOURCEFREQ 12500000
 
 static uint8_t note_playing = 1;
 
 void Speaker_Init(void)
 {
-	SYSCTL->RCGCGPIO |= 0x02;
+	
+	// Enable the clock to the GPIO C port by setting Bit 3 
+	SYSCTL->RCGCGPIO |= 0x04;
+	
+	
+	// Enable the clock to the PWM module 0 by setting Bit 0 of the RCGCPWM register
+	SYSCTL->RCGCPWM |= 0x01;
+	
+	while ((SYSCTL->PRGPIO & 0x04) == 0);
+	while ((SYSCTL->PRPWM & 0x01) == 0);
+	
+	// Set the PWM clock to use the system clock (50 MHz) divided by 4 by clearing Bits 17 to 19 and then setting Bit 17 (PWMDIV = 0x1)
+	// and setting Bit 20 (USEPWMDIV = 0x1)
+  SYSCTL->RCC &= ~0x000E0000;
+  SYSCTL->RCC |= 0x00120000;	
+
+	// Disable the PWM0 module while configuring the PWM 
+	PWM0->ENABLE &= ~0x40;
+	
+	// Enable the PWM6 output by setting Bit 1 of the PWM3CTL register
+	PWM0->_3_CTL &= ~0x1;
+	
+	
+	PWM0->_3_GENA |= 0x8C;
+	
+	// Enable the digital function of pin PC4 by setting Bit 4 in the DEN register
+	GPIOC->DEN |= 0x10;
 	
 	// Set the PC4 pin as an output by setting Bit 4 in the DIR register
 	GPIOC->DIR |= 0x10;
@@ -19,28 +52,14 @@ void Speaker_Init(void)
 	// Select the alternate function of PC4 by setting Bits 16 to 19 to 0x4
 	GPIOC->PCTL |= 0x00040000;
 	
-	// Set the PWM clock to use the system clock (50 MHz) divided by 4 by clearing Bits 17 to 19 and then setting Bit 17 (PWMDIV = 0x1)
-	// and setting Bit 20 (USEPWMDIV = 0x1)
-  SYSCTL->RCC &= ~0x000E0000;
-  SYSCTL->RCC |= 0x00120000;	
-
-	// Enable the clock to the PWM module 0 by setting Bit 0 of the RCGCPWM register
-	SYSCTL->RCGCPWM |= 0x1;
-	
-	// Disable the PWM0 module while configuring the PWM 
-	PWM0->ENABLE &= ~0x40;
-	
-	// Enable the PWM6 output by setting Bit of the PWM3CTL register
-	PWM0->_3_CTL |= 0x1;
-	
 }
 
 
-void Play_Note(SongNote note, uint16_t BPM)
+void Play_Note_Test(SongNote note)
 {
-  // The pitch that the buzzer plays at is determined by the PWM frequency. The PWM frequency determines the LOAD CMPA values
-  // The Duty Cycle is constantly 50% for now, so CMPA will always be just half of N
-  uint16_t N = PWMSOURCEFREQ/note.Pitch;
+	PWM0->ENABLE |= 0x40;
+	PWM0->_3_CTL |= 0x1;
+	uint16_t N = PWMSOURCEFREQ/note.Pitch;
   uint16_t LOAD = N - 1;
   uint16_t CMPA = N/2 - 1;
 
@@ -49,8 +68,36 @@ void Play_Note(SongNote note, uint16_t BPM)
 	note_playing = 1;
 
   // Defines how long a beat is in microseconds
-  uint16_t beat_duration = (1000000*60*note.Duration)/BPM;
+	/*
+  uint32_t beat_duration = (1000000*60*note.Duration)/BPM;
 	TIMER1->TAILR &= ~0xFF;
+	TIMER1->TAILR = beat_duration;
+	TIMER1->CTL |= 0x1;
+	
+  while(note_playing);
+	*/
+	SysTick_Delay1ms(1000);
+	
+	PWM0->ENABLE &= ~0x40;
+	PWM0->_3_CTL &= ~0x1;
+	
+}
+
+void Play_Note(SongNote note, uint16_t BPM)
+{
+  // The pitch that the buzzer plays at is determined by the PWM frequency. The PWM frequency determines the LOAD CMPA values
+  // The Duty Cycle is constantly 50% for now, so CMPA will always be just half of N
+  uint16_t N = PWMSOURCEFREQ/note.Pitch;
+  uint16_t LOAD = N - 1;
+  uint16_t CMPA = N/10 - 1;
+
+  PWM0->_3_LOAD = LOAD;
+  PWM0->_3_CMPA = CMPA;
+	note_playing = 1;
+
+  // Defines how long a beat is in microseconds
+  uint32_t beat_duration = ((uint32_t)50000000*60*note.Duration)/BPM;
+	TIMER1->TAILR &= ~0xFFFFFFFF;
 	TIMER1->TAILR = beat_duration;
 	TIMER1->CTL |= 0x1;
 	
@@ -126,6 +173,8 @@ void Timer_1A_Interrupt_Init(void)
 	
 	// Set the TAEN bit (Bit 0) in the GPTMCTL register to enable Timer 0A
 	//TIMER1->CTL |= 0x01;
+	
+	//TIMER1->CTL |= (1 << 1);
  }
 
 void TIMER1A_Handler(void)
@@ -139,4 +188,29 @@ void TIMER1A_Handler(void)
 		// Acknowledge the Timer 1A interrupt and clear it
 		TIMER1->ICR |= 0x01;
 	}
+}
+
+
+void Freq_Sweep_Test(void)
+{
+	PWM0->ENABLE |= 0x40;
+	
+	PWM0->_3_CTL |= 0x1;
+	
+	int pitch = 200;
+	uint16_t N, LOAD, CMPA;
+	do{
+		N = PWMSOURCEFREQ/pitch;
+		LOAD = N - 1;
+		CMPA = N/10 - 1;
+
+		PWM0->_3_LOAD = LOAD;
+		PWM0->_3_CMPA = CMPA;
+		SysTick_Delay1ms(500);
+		pitch *= 1.5;
+	}while(pitch < 20000);
+	
+	PWM0->ENABLE &= ~0x40;
+	
+	PWM0->_3_CTL &= ~0x1;
 }
