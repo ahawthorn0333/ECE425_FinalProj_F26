@@ -12,57 +12,53 @@
 #include "Music.h"
 #include "Note.h"
 
+#define JB_TAP(pitch, beats) \
+    { (pitch), (beats) - 0.0625f }, { REST, 0.0625f }
+		
 const SongNote jingleBells[] = {
-    /* Verse: Dashing through the snow */
-    {G4, 1}, {E4, 1}, {D4, 1}, {C4, 1},
-    {G4, 1}, {G4, 1}, {G4, 1}, {G4, 1},
+    /* Verse */
+    {G4, 0.5f}, {E5, 0.5f}, {D5, 0.5f}, {C5, 0.5f},
+    JB_TAP(G4, 1.5f), JB_TAP(G4, 0.5f),
+    {G4, 0.5f}, {E5, 0.5f}, {D5, 0.5f}, {C5, 0.5f},
+    JB_TAP(A4, 2.0f),
+    {A4, 0.5f}, {F5, 0.5f}, {E5, 0.5f}, {D5, 0.5f},
+    {B4, 1.5f}, {G5, 0.5f},
+    {A5, 0.5f}, {G5, 0.5f}, {F5, 0.5f}, {D5, 0.5f},
+    {E5, 2.0f},
 
-    {E4, 1}, {D4, 1}, {C4, 1},
-    {A4, 1}, {A4, 1}, {F4, 1},
-    {E4, 1}, {D4, 1}, {B4, 2},
+    {G4, 0.5f}, {E5, 0.5f}, {D5, 0.5f}, {C5, 0.5f},
+    JB_TAP(G4, 1.5f), JB_TAP(G4, 0.5f),
+    {G4, 0.5f}, {E5, 0.5f}, {D5, 0.5f}, {C5, 0.5f},
+    JB_TAP(A4, 1.5f), JB_TAP(A4, 0.5f),
+    {A4, 0.5f}, {F5, 0.5f}, {E5, 0.5f}, {D5, 0.5f},
+    JB_TAP(G5, 0.5f), JB_TAP(G5, 0.5f), JB_TAP(G5, 0.5f), {G5, 0.5f},
+    {A5, 0.5f}, {G5, 0.5f}, {F5, 0.5f}, {D5, 0.5f},
+    {C5, 1.0f}, {REST, 1.0f},
 
-    {G4, 1}, {G4, 1}, {F4, 1}, {D4, 1},
-    {E4, 1}, {G4, 1}, {E4, 1}, {D4, 1},
-    {C4, 2},
+    /* Chorus, first ending */
+    JB_TAP(E5, 0.5f), JB_TAP(E5, 0.5f), JB_TAP(E5, 1.0f),
+    JB_TAP(E5, 0.5f), JB_TAP(E5, 0.5f), JB_TAP(E5, 1.0f),
+    {E5, 0.5f}, {G5, 0.5f}, {C5, 0.75f}, {D5, 0.25f},
+    {E5, 2.0f},
+    JB_TAP(F5, 0.5f), JB_TAP(F5, 0.5f), JB_TAP(F5, 0.75f), JB_TAP(F5, 0.25f),
+    {F5, 0.5f}, JB_TAP(E5, 0.5f), JB_TAP(E5, 0.5f),
+    JB_TAP(E5, 0.25f), JB_TAP(E5, 0.25f),
+    {E5, 0.5f}, JB_TAP(D5, 0.5f), {D5, 0.5f}, {E5, 0.5f},
+    {D5, 1.0f}, {G5, 1.0f},
 
-    {G4, 1}, {G4, 1}, {E4, 1}, {D4, 1},
-    {C4, 1}, {A4, 1}, {A4, 1}, {A4, 1},
-    {F4, 1}, {E4, 1}, {D4, 2},
-
-    {G4, 1}, {G4, 1}, {G4, 1}, {G4, 1},
-    {A4, 1}, {G4, 1}, {F4, 1}, {D4, 1},
-    {C4, 4},
-
-    {REST, 1},
-
-    /* Chorus: Jingle bells */
-    {E4, 1}, {E4, 1}, {E4, 2},
-    {E4, 1}, {E4, 1}, {E4, 2},
-
-    {E4, 1}, {G4, 1}, {C5, 1}, {D5, 1},
-    {E5, 4},
-
-    {F4, 1}, {F4, 1}, {F4, 1}, {F4, 1},
-    {F4, 1}, {E4, 1}, {E4, 1}, {E4, 1},
-    {E4, 1},
-
-    {G4, 1}, {G4, 1},
-    {F4, 1}, {D4, 1}, {C4, 4},
-
-    /* Repeat chorus */
-    {E4, 1}, {E4, 1}, {E4, 2},
-    {E4, 1}, {E4, 1}, {E4, 2},
-
-    {E4, 1}, {G4, 1}, {C5, 1}, {D5, 1},
-    {E5, 4},
-
-    {F4, 1}, {F4, 1}, {F4, 1}, {F4, 1},
-    {F4, 1}, {E4, 1}, {E4, 1}, {E4, 1},
-    {E4, 1},
-
-    {G4, 1}, {G4, 1},
-    {F4, 1}, {D4, 1}, {C4, 4}
+    /* Chorus, second ending */
+    JB_TAP(E5, 0.5f), JB_TAP(E5, 0.5f), JB_TAP(E5, 1.0f),
+    JB_TAP(E5, 0.5f), JB_TAP(E5, 0.5f), JB_TAP(E5, 1.0f),
+    {E5, 0.5f}, {G5, 0.5f}, {C5, 0.75f}, {D5, 0.25f},
+    {E5, 2.0f},
+    JB_TAP(F5, 0.5f), JB_TAP(F5, 0.5f), JB_TAP(F5, 0.75f), JB_TAP(F5, 0.25f),
+    {F5, 0.5f}, JB_TAP(E5, 0.5f), JB_TAP(E5, 0.5f),
+    JB_TAP(E5, 0.25f), {E5, 0.25f},
+    JB_TAP(G5, 0.5f), {G5, 0.5f}, {F5, 0.5f}, {D5, 0.5f},
+    {C5, 2.0f},
 };
+
+#undef JB_TAP
 
 const uint32_t jingleBellsLength =
     sizeof(jingleBells) / sizeof(jingleBells[0]);
