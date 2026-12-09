@@ -76,34 +76,43 @@ const SongInfo jingleBellsInfo = {
 
 const SongNote felizNavidad[] = {
     /* First phrase */
-    {G4, 0.5f}, {C5, 2.0f}, {REST, 1.0f},
-    {B4, 0.5f}, {C5, 0.5f}, {A4, 1.5f},
-    {REST, 2.0f},
+    {G4, 0.5f}, {C5, 1.0f}, {B4, 0.5f}, {C5, 0.5f},
+    {A4, 3.0f}, {REST, 2.5f},
 
     /* Second phrase */
-    {A4, 0.5f}, {D5, 2.0f}, {REST, 1.0f},
-    {C5, 0.5f}, {A4, 0.5f}, {G4, 1.5f},
-    {REST, 2.0f},
+    {A4, 0.5f}, {D5, 1.0f}, {C5, 0.5f}, {A4, 0.5f},
+    {G4, 3.0f}, {REST, 2.5f},
 
-    /* Third phrase, then continue into the next line */
-    {G4, 0.5f}, {C5, 2.0f}, {REST, 1.0f},
-    {B4, 0.5f}, {C5, 0.5f}, {A4, 1.0f},
-		
+    /* Third phrase */
+    {G4, 0.5f}, {C5, 1.0f}, {B4, 0.5f}, {C5, 0.5f},
+    {A4, 1.5f}, {REST, 0.5f},
+
     /* End of the Spanish section */
-    {F4, 2.0f}, NOTE_WITH_GAP(A4, 2.0f), {A4, 1.0f},
-    NOTE_WITH_GAP(G4, 2.0f), {G4, 1.0f}, {A4, 1.0f}, {G4, 2.0f},
-    NOTE_WITH_GAP(F4, 2.0f), {F4, 2.0f}, {E4, 1.0f},
+    {F4, 0.5f}, NOTE_WITH_GAP(A4, 0.5f), {A4, 0.5f},
+    NOTE_WITH_GAP(G4, 0.5f), {G4, 1.0f}, {A4, 0.5f}, {G4, 0.5f},
+    NOTE_WITH_GAP(F4, 0.5f), {F4, 0.5f}, {E4, 2.5f}, {REST, 0.5f},
 
-    /* Start of the English section */
-    NOTE_WITH_GAP(E5, 1.0f), NOTE_WITH_GAP(E5, 2.0f),
-    NOTE_WITH_GAP(E5, 1.0f), {E5, 1.0f},
-    {D5, 1.0f}, NOTE_WITH_GAP(C5, 1.0f), {C5, 2.0f}, {A4, 1.0f},
+    /* English refrain, first pass */
+    NOTE_WITH_GAP(E5, 1.0f), NOTE_WITH_GAP(E5, 0.5f),
+    NOTE_WITH_GAP(E5, 0.5f), {E5, 1.0f},
+    {D5, 0.5f}, NOTE_WITH_GAP(C5, 1.0f), {C5, 0.5f},
+    NOTE_WITH_GAP(A4, 1.5f), {A4, 0.5f}, {REST, 1.0f},
+
+    /* English refrain, lower answer */
+    NOTE_WITH_GAP(D5, 1.0f), NOTE_WITH_GAP(D5, 0.5f),
+    NOTE_WITH_GAP(D5, 0.5f), {D5, 1.0f},
+    {C5, 0.5f}, NOTE_WITH_GAP(A4, 1.0f), {A4, 0.5f},
+    NOTE_WITH_GAP(G4, 1.5f), {G4, 0.5f}, {REST, 1.0f},
+
+    /* English refrain, return */
+    NOTE_WITH_GAP(E5, 1.0f), NOTE_WITH_GAP(E5, 0.5f),
+    NOTE_WITH_GAP(E5, 0.5f), {E5, 1.0f},
+    {D5, 0.5f}, NOTE_WITH_GAP(C5, 1.0f), {C5, 0.5f},
+    NOTE_WITH_GAP(A4, 1.5f), {A4, 0.5f}, {REST, 1.0f},
 
     /* Closing phrase */
-    {D5, 1.0f}, {C5, 1.0f}, NOTE_WITH_GAP(B4, 2.0f), {B4, 1.0f},
-    {C5, 1.0f}, NOTE_WITH_GAP(D5, 1.0f), {D5, 2.0f},
-    {E5, 2.0f}, {D5, 2.0f}, {C5, 1.0f},
-    {REST, 2.0f},
+    {D5, 0.5f}, {C5, 0.5f}, NOTE_WITH_GAP(B4, 0.5f), {B4, 1.5f},
+    {C5, 0.5f}, {D5, 0.5f}, {C5, 3.0f}, {REST, 1.0f},
 };
 
 const uint32_t felizNavidadLength = NOTE_COUNT(felizNavidad);
@@ -111,7 +120,7 @@ const uint32_t felizNavidadLength = NOTE_COUNT(felizNavidad);
 const SongInfo felizNavidadInfo = {
     felizNavidad,
     NOTE_COUNT(felizNavidad),
-    120
+    150
 };
 
 const SongNote christmasTimeIsHere[] = {
