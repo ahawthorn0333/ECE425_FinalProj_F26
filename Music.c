@@ -169,7 +169,7 @@ const uint32_t christmasTimeIsHereLength = NOTE_COUNT(christmasTimeIsHere);
 const SongInfo christmasTimeIsHereInfo = {
     christmasTimeIsHere,
     NOTE_COUNT(christmasTimeIsHere),
-    120
+    75
 };
 
 #undef NOTE_COUNT
