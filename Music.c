@@ -75,7 +75,7 @@ const SongInfo jingleBellsInfo = {
 };
 
 const SongNote felizNavidad[] = {
-        /* First phrase */
+    /* First phrase */
     {G4, 0.5f}, {C5, 2.0f}, {REST, 1.0f},
     {B4, 0.5f}, {C5, 0.5f}, {A4, 1.5f},
     {REST, 2.0f},
